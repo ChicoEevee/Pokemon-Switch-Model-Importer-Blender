@@ -210,10 +210,12 @@ class TRCMAImport(bpy.types.Operator, ImportHelper):
         if not attempt_install_flatbuffers(self, context):
             return {"CANCELLED"}
         from .trinitycam_importer import import_trcma
-        if self.files:
+        directory = str(self.directory) or os.path.dirname(self.filepath)
+        names = [f.name for f in self.files if f.name]
+        if names:
             b = False
-            for file in self.files:
-                file_path = os.path.join(str(self.directory), file.name)
+            for name in names:
+                file_path = os.path.join(directory, name)
                 try:
                     import_trcma(context, file_path)
                 except OSError as e:
@@ -311,6 +313,8 @@ class EXPORT_OT_trmsh_trmbf(Operator, ExportHelper):
         dirpath = os.path.dirname(base_filepath)
         trmbf_path = os.path.join(dirpath, base_filename + ".trmbf")
         trmsh_path = os.path.join(dirpath, base_filename + ".trmsh")
+        trmshlod1_path = os.path.join(dirpath, base_filename + "_lod1.trmsh")
+        trmshlod2_path = os.path.join(dirpath, base_filename + "_lod2.trmsh")
 
         # Export
         trmbf, trmsh = export_trmbf_trmsh(export_settings, bone_dict, base_filename)
@@ -322,6 +326,10 @@ class EXPORT_OT_trmsh_trmbf(Operator, ExportHelper):
 
         if trmsh:
             with open(trmsh_path, "wb") as f:
+                f.write(trmsh)
+            with open(trmshlod1_path, "wb") as f:
+                f.write(trmsh)
+            with open(trmshlod2_path, "wb") as f:
                 f.write(trmsh)
             print(f"TRMSH exported: {trmsh_path}")
 
@@ -557,9 +565,9 @@ class ImportGfbanm(bpy.types.Operator, ImportHelper):
     bl_idname = "import_scene.gfbanm"
     bl_label = "Import GFBANM/TRANM"
     bl_description = "Import one or multiple Nintendo Switch Pokémon Animation files"
-    directory: StringProperty()
+    directory: StringProperty(subtype='DIR_PATH', options={'HIDDEN', 'SKIP_SAVE'})
     filter_glob: StringProperty(default="*.gfbanm;*.tranm", options={"HIDDEN"})
-    files: CollectionProperty(type=bpy.types.PropertyGroup)
+    files: CollectionProperty(type=bpy.types.OperatorFileListElement, options={'HIDDEN', 'SKIP_SAVE'})
     ignore_origin_location: BoolProperty(
         name="Ignore Origin Location",
         description="Whether to ignore location transforms for bone named Origin",
@@ -598,10 +606,12 @@ class ImportGfbanm(bpy.types.Operator, ImportHelper):
             self.report({"ERROR"}, "No Armature is selected for action import.")
             return {"CANCELLED"}
         from .gfbanm_importer import import_animation
-        if self.files:
+        directory = str(self.directory) or os.path.dirname(self.filepath)
+        names = [f.name for f in self.files if f.name]
+        if names:
             b = False
-            for file in self.files:
-                file_path = os.path.join(str(self.directory), file.name)
+            for name in names:
+                file_path = os.path.join(directory, name)
                 try:
                     import_animation(context, file_path, self.ignore_origin_location,
                                      context.scene.frame_start if self.use_scene_start
