@@ -45,7 +45,7 @@ class ImportGfmdl( bpy.types.Operator ):
             options = {'HIDDEN'},
             )
     files : bpy.props.CollectionProperty(type=bpy.types.OperatorFileListElement, options={'HIDDEN', 'SKIP_SAVE'})
-    directory : bpy.props.StringProperty(subtype='FILE_PATH', options={'HIDDEN', 'SKIP_SAVE'})
+    directory : bpy.props.StringProperty(subtype='DIR_PATH', options={'HIDDEN', 'SKIP_SAVE'})
     
     def invoke(self, context, event):
         if not self.filepath:
@@ -197,9 +197,9 @@ class TRCMAImport(bpy.types.Operator, ImportHelper):
     bl_idname = "import_scene.trcma"
     bl_label = "Import TRCMA"
     bl_description = "Import one or multiple Nintendo Switch Pokémon Animation files"
-    directory: StringProperty()
+    directory: StringProperty(subtype='DIR_PATH', options={'HIDDEN', 'SKIP_SAVE'})
     filter_glob: StringProperty(default="*.trcma", options={"HIDDEN"})
-    files: CollectionProperty(type=bpy.types.PropertyGroup)
+    files: CollectionProperty(type=bpy.types.OperatorFileListElement, options={'HIDDEN', 'SKIP_SAVE'})
 
     def execute(self, context: bpy.types.Context) -> set[str]:
         """
