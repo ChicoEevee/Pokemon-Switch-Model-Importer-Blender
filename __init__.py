@@ -22,7 +22,7 @@ from bpy_extras.io_utils import ImportHelper, ExportHelper
 
 bl_info = {
     "name": "Pokémon Switch V3 (GFBMDL/TRMDL, GFBANM/TRANM, TRSKL, TRMBF+TRMSH)",
-    "author": "SomeKitten, Rei, Shararamosh, Tavi, Luma, mv & ElChicoEevee",
+    "author": "SomeKitten, Rei, Shararamosh, Pokefan531, Tavi, Luma, mv & ElChicoEevee",
     "version": (3, 0, 0),
     "blender": (3, 6, 0),
     "location": "File > Import",
@@ -35,7 +35,7 @@ bl_info = {
 ## With the help of https://github.com/Reisyukaku/GFBMDL_Plugin/blob/master/io_gfbmdl/import_model.py and with permission of the creator
 class ImportGfmdl( bpy.types.Operator ):
     bl_idname = "import.gfmdl"
-    bl_label = "Import GFMDL NO TEXTURES (*.gfbmdl) SWSH & Lets GO"
+    bl_label = "Import GFBMDL (*.gfbmdl) SWSH & Lets GO"
     
     filepath : StringProperty(
             subtype = 'FILE_PATH',
@@ -46,7 +46,12 @@ class ImportGfmdl( bpy.types.Operator ):
             )
     files : bpy.props.CollectionProperty(type=bpy.types.OperatorFileListElement, options={'HIDDEN', 'SKIP_SAVE'})
     directory : bpy.props.StringProperty(subtype='DIR_PATH', options={'HIDDEN', 'SKIP_SAVE'})
-    
+    use_swsh_shader : BoolProperty(
+            name="Use SwSh Shader",
+            description="Use the SwSh toon shader from SwShShader.blend (off: simple Principled BSDF materials)",
+            default=True,
+            )
+
     def invoke(self, context, event):
         if not self.filepath:
             self.filepath = bpy.path.ensure_ext(bpy.data.filepath, ".gfbmdl")
@@ -824,7 +829,8 @@ class PokemonSwitchImportMenu(bpy.types.Menu):
         self.layout.operator(TRCMAImport.bl_idname, text="Pokémon Camera Animation (.trcma)")
         self.layout.operator(TRINSImport.bl_idname, text="Pokémon Map Instances (.trins)")
         self.layout.operator(TRSCNImport.bl_idname, text="Pokémon Scene Object (.trscn)")
-        self.layout.operator(ImportGfmdl.bl_idname, text="SWSH and Lets GO Models (.gfbmdl) NO TEXTURES FOR NOW REQUIRES TO BE MANUAL!!!")
+        self.layout.operator(SceneManifestImport.bl_idname, text="Pokémon Scene Manifest (GFTool .json)")
+        self.layout.operator(ImportGfmdl.bl_idname, text="SWSH and Lets GO Models (.gfbmdl)")
 
 
 class PokemonSwitchExportMenu(bpy.types.Menu):
