@@ -858,7 +858,7 @@ def LoadModel(buf, filename, filep, use_swsh_shader=True):
     
     # Create meshes
     for i in range(mon.MeshesLength()):
-        CreateMesh(bpy.data.armatures[0].bones[mon.Groups(i).BoneIndex() - 1].name, mon, i, mats, a, armature_obj) #TODO: dont assume groups are in order by matIndex
+        CreateMesh(armature_obj.data.bones[mon.Groups(i).BoneIndex() - 1].name, mon, i, mats, a, armature_obj) #TODO: dont assume groups are in order by matIndex
 
     # Orient properly
     RotateObj(armature_obj, 90, 'X')
